@@ -2,6 +2,13 @@ import pytest
 import numpy as np
 from q-method import q_method
 
+# convert the expected q values from reference-to-body to body-to-reference rotations, and vice versa
+def conjugate_quat(q: np.ndarray):
+    q_conj = q.copy()
+    q_conj[:3] *= -1.0
+    return q_conj
+
+# Note: all q_expected assumes reference-to-body rotations
 CASES = [
     # identity
     {"V": np.array([[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]), 
@@ -98,6 +105,7 @@ def test_mathematical_correctness(case, tol=1e-6):
 
     if "q_expected" in case:
         q_expected = case["q_expected"]
+        q_expected = conjugate_quat(q_expected) # get q_expected with body-to-reference rotation
         q = q / np.linalg.norm(q) * np.sign(np.dot(q, q_expected))
         assert np.allclose(q, q_expected, atol=tol, rtol=0)
     else:
